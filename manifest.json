@@ -1,7 +1,7 @@
 {
   "id": "mindcraft",
   "name": "MindCraft",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.0.0",
   "description": "Interactive native mind map editor (.mindmap) with floating nodes, multi-layout support, and Markdown conversion.",
   "author": "mrybing",

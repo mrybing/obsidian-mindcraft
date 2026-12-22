@@ -1,6 +1,6 @@
 {
   "name": "mindcraft",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Interactive native mind map editor (.mindmap) with floating nodes, multi-layout support, and Markdown conversion.",
   "main": "main.js",
   "scripts": {

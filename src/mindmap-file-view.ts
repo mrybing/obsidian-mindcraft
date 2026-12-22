@@ -271,7 +271,7 @@ export class MindMapFileView extends TextFileView {
     private buildMobileBar(parent: HTMLElement): void {
         const bar = parent.createDiv({ cls: 'omm-mobile-bar' });
 
-        const addBtn = (icon: string, label: string, handler: () => void) => {
+        const addBtn = (icon: string, label: string, handler: (e: MouseEvent) => void) => {
             const btn = bar.createEl('button', {
                 cls: 'omm-mobile-btn',
                 attr: { 'aria-label': label },
@@ -279,17 +279,23 @@ export class MindMapFileView extends TextFileView {
             setIcon(btn, icon);
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                handler();
+                handler(e);
             });
         };
 
-        addBtn('pencil', 'Edit topic', () => this.canvas?.startEditing());
         addBtn('corner-down-right', 'Add child', () => this.canvas?.addChild());
         addBtn('plus', 'Add sibling', () => this.canvas?.addSibling());
         addBtn('sticky-note', 'Add floating topic', () => this.canvas?.addFloating());
         addBtn('unlink', 'Detach topic', () => this.canvas?.detachNode());
         addBtn('fold-vertical', 'Toggle collapse', () => this.canvas?.toggleCollapse());
         addBtn('trash-2', 'Delete topic', () => this.canvas?.deleteSelected());
+        addBtn('more-horizontal', 'More options', (e) => {
+            const selectedId = this.canvas?.getSelectedId();
+            if (selectedId) {
+                this.canvas?.resetGestures();
+                this.showNodeMenu(selectedId, e);
+            }
+        });
     }
 
     private buildHintBar(parent: HTMLElement): void {
@@ -310,6 +316,7 @@ export class MindMapFileView extends TextFileView {
     }
 
     private showCanvasMenu(worldX: number, worldY: number, event: MouseEvent): void {
+        this.canvas?.resetGestures();
         const menu = new Menu();
         menu.addItem((item) =>
             item
@@ -327,6 +334,7 @@ export class MindMapFileView extends TextFileView {
     }
 
     private showNodeMenu(nodeId: string, event: MouseEvent): void {
+        this.canvas?.resetGestures();
         const node = findNodeInDoc(this.doc, nodeId);
         if (!node) return;
         const isMainRoot = nodeId === this.doc.root.id;
