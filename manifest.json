@@ -1,0 +1,9 @@
+{
+  "id": "obsidian-mindcraft",
+  "name": "MindCraft",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "Native interactive Mind Map editor (.mindmap) for Obsidian with a lightweight SVG + HTML engine, floating nodes, and Markdown conversion.",
+  "author": "mrybing",
+  "isDesktopOnly": false
+}
