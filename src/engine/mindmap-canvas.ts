@@ -118,6 +118,14 @@ export class MindMapCanvas {
     private resizeCurrentWidth = 0;
     private resizeCurrentHeight = 0;
 
+    // Touch pinch-to-zoom & long-press state
+    private touchPointers = new Map<number, { x: number; y: number }>();
+    private pinching = false;
+    private pinchLastDist = 0;
+    private pinchLastMidX = 0;
+    private pinchLastMidY = 0;
+    private longPressTimer: number | null = null;
+
     // Bound listeners
     private onWheelBound: (e: WheelEvent) => void;
     private onPointerDownBound: (e: PointerEvent) => void;
@@ -183,6 +191,9 @@ export class MindMapCanvas {
 
     destroy(): void {
         this.closeEditor(false);
+        this.clearLongPress();
+        this.touchPointers.clear();
+        this.pinching = false;
         this.cancelDrag();
         this.cancelResize();
         this.stopPan();
@@ -351,14 +362,16 @@ export class MindMapCanvas {
         this.startEditing(res.newNodeId, true);
     }
 
-    detachNode(nodeId: string): void {
-        if (!this.doc || nodeId === this.doc.root.id || isFloatingRootId(this.doc, nodeId)) return;
-        const ln = this.layout?.nodeMap.get(nodeId);
+    detachNode(nodeId?: string): void {
+        if (!this.doc) return;
+        const targetId = nodeId ?? this.selectedId;
+        if (!targetId || targetId === this.doc.root.id || isFloatingRootId(this.doc, targetId)) return;
+        const ln = this.layout?.nodeMap.get(targetId);
         const x = ln ? ln.x + 28 : 120;
         const y = ln ? ln.y + 28 : 120;
-        const res = detachNodeToFloating(this.doc, nodeId, x, y);
+        const res = detachNodeToFloating(this.doc, targetId, x, y);
         if (res.ok) {
-            this.applyMutation(res.doc, nodeId);
+            this.applyMutation(res.doc, targetId);
             this.focus();
         }
     }
@@ -777,10 +790,36 @@ export class MindMapCanvas {
         this.zoomAt(e.clientX - rect.left, e.clientY - rect.top, factor);
     }
 
+    private clearLongPress(): void {
+        if (this.longPressTimer !== null) {
+            window.clearTimeout(this.longPressTimer);
+            this.longPressTimer = null;
+        }
+    }
+
     private handlePointerDown(e: PointerEvent): void {
         if (this.editingId) return;
         const target = e.target as Element | null;
         if (!target) return;
+
+        // Track touch pointers for two-finger pinch-to-zoom on mobile.
+        if (e.pointerType === 'touch') {
+            this.touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (this.touchPointers.size === 2) {
+                this.clearLongPress();
+                this.cancelDrag();
+                this.stopPan();
+                const pts = Array.from(this.touchPointers.values());
+                this.pinching = true;
+                this.pinchLastDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+                this.pinchLastMidX = (pts[0].x + pts[1].x) / 2;
+                this.pinchLastMidY = (pts[0].y + pts[1].y) / 2;
+                window.addEventListener('pointermove', this.onPointerMoveBound, true);
+                window.addEventListener('pointerup', this.onPointerUpBound, true);
+                window.addEventListener('pointercancel', this.onPointerUpBound, true);
+                return;
+            }
+        }
 
         // Middle mouse button always pans
         if (e.button === 1) {
@@ -793,6 +832,28 @@ export class MindMapCanvas {
         const nodeEl = target.closest('.omm-node') as HTMLElement | null;
         if (nodeEl && nodeEl.dataset.nodeId) {
             const nodeId = nodeEl.dataset.nodeId;
+
+            // Long-press on touch opens node context menu.
+            if (e.pointerType === 'touch') {
+                this.clearLongPress();
+                const pressX = e.clientX;
+                const pressY = e.clientY;
+                this.longPressTimer = window.setTimeout(() => {
+                    this.longPressTimer = null;
+                    if (!this.dragging && !this.pinching) {
+                        this.cancelDrag();
+                        this.selectedId = nodeId;
+                        this.updateSelectionClasses();
+                        const synthetic = new MouseEvent('contextmenu', {
+                            clientX: pressX,
+                            clientY: pressY,
+                            bubbles: true,
+                        });
+                        this.options.onNodeContextMenu?.(nodeId, synthetic);
+                    }
+                }, 520);
+            }
+
             if (this.doc && nodeId !== this.doc.root.id) {
                 this.dragActive = true;
                 this.dragging = false;
@@ -874,6 +935,32 @@ export class MindMapCanvas {
     }
 
     private handlePointerMove(e: PointerEvent): void {
+        if (e.pointerType === 'touch' && this.touchPointers.has(e.pointerId)) {
+            this.touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (this.pinching && this.touchPointers.size >= 2) {
+                e.preventDefault();
+                const pts = Array.from(this.touchPointers.values());
+                const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+                const midX = (pts[0].x + pts[1].x) / 2;
+                const midY = (pts[0].y + pts[1].y) / 2;
+                const rect = this.viewportEl.getBoundingClientRect();
+
+                this.tx += midX - this.pinchLastMidX;
+                this.ty += midY - this.pinchLastMidY;
+                const factor = dist / this.pinchLastDist;
+                if (Number.isFinite(factor) && factor > 0.5 && factor < 2) {
+                    this.zoomAt(midX - rect.left, midY - rect.top, factor);
+                } else {
+                    this.applyTransform();
+                }
+
+                this.pinchLastDist = dist;
+                this.pinchLastMidX = midX;
+                this.pinchLastMidY = midY;
+                return;
+            }
+        }
+
         if (this.resizing && this.resizeNodeId && this.doc) {
             if (this.resizePointerId !== null && e.pointerId !== this.resizePointerId) return;
             e.preventDefault();
@@ -904,6 +991,7 @@ export class MindMapCanvas {
             const dist = Math.hypot(e.clientX - this.dragStartX, e.clientY - this.dragStartY);
             if (dist < DRAG_THRESHOLD_PX) return;
 
+            this.clearLongPress();
             this.dragging = true;
             this.viewportEl.classList.add('is-dragging');
             this.dragSrcEl?.classList.add('is-drag-source');
@@ -926,6 +1014,20 @@ export class MindMapCanvas {
     }
 
     private handlePointerUp(e: PointerEvent): void {
+        this.clearLongPress();
+        if (e.pointerType === 'touch') {
+            this.touchPointers.delete(e.pointerId);
+            if (this.pinching) {
+                if (this.touchPointers.size < 2) {
+                    this.pinching = false;
+                    window.removeEventListener('pointermove', this.onPointerMoveBound, true);
+                    window.removeEventListener('pointerup', this.onPointerUpBound, true);
+                    window.removeEventListener('pointercancel', this.onPointerUpBound, true);
+                }
+                return;
+            }
+        }
+
         if (this.resizing) {
             if (this.resizePointerId !== null && e.pointerId !== this.resizePointerId) return;
             const snapshot = this.resizeSnapshotDoc;

@@ -1,13 +1,13 @@
-# MindCraft (`obsidian-mindcraft`)
+# MindCraft
 
-A native, lightweight interactive Mind Map editor (`.mindmap`) plugin for Obsidian, built with a custom SVG + HTML engine and zero heavy runtime dependencies.
+A native, lightweight interactive mind map editor (`.mindmap`) for Obsidian, built with a custom SVG + HTML engine, zero runtime dependencies, and full desktop + mobile support.
 
 ## Features
 
-- **Native `.mindmap` Files**: Create and edit `.mindmap` files directly inside Obsidian (via ribbon icon, command palette, or folder right-click menu) with automatic saving.
+- **Native `.mindmap` Files**: Create and edit `.mindmap` files directly inside your vault (via ribbon icon, command palette, or folder context menu) with automatic saving.
 - **Multiple Layouts**: Switch seamlessly between **Mind Map** (balanced left/right), **Logic Chart** (right), and **Organization Chart** (top-down).
-- **Direct Inline Editing & Shortcuts**:
-  - Double-click or `F2`: edit node text inline (multi-line with `Shift+Enter`, full IME support).
+- **Direct Inline Editing & Keyboard Shortcuts**:
+  - Double-click or `F2`: edit node text inline (multi-line with `Shift+Enter`, full IME composition support).
   - `Tab`: add child node; `Enter` / `Shift+Enter`: add sibling after/before.
   - `Delete` / `Backspace`: delete selected node; `Space`: collapse/expand branch.
   - `Alt + ↑ / ↓`: reorder siblings; Arrow keys: navigate nodes; `Ctrl/Cmd + Z / Y`: undo/redo.
@@ -18,25 +18,30 @@ A native, lightweight interactive Mind Map editor (`.mindmap`) plugin for Obsidi
 - **Auto-Wrap & Resizable Nodes**:
   - Long text automatically wraps at the configurable **Max node width** (default `260px`).
   - Drag the bottom-right corner handle of any node to resize its box (double-click handle to reset).
-- **Obsidian Integration & Export**:
-  - Supports clickable `[[wikilinks]]` inside nodes.
-  - Convert existing `.md` notes into `.mindmap` files (`Convert to Mind Map (.mindmap)`).
+- **Mobile Touch Support**:
+  - Two-finger pinch-to-zoom and pan, single-finger canvas pan, long-press node menu, and a bottom quick-action bar for touch devices.
+- **Vault Integration & Export**:
+  - Clickable `[[wikilinks]]` inside nodes.
+  - Convert existing `.md` notes into `.mindmap` files (`Convert current Markdown note to mind map`).
   - Export mind maps to **PNG** (clipboard), standalone **SVG**, or **Markdown**.
 
-## Installation (No Build Required)
+## Installation
 
-1. Go to the **Releases** page of this repository and download the latest 3 files:
-   - `main.js`
-   - `manifest.json`
-   - `styles.css`
-2. Place them into your Obsidian vault plugin directory:
+### Manual Installation (No Build Required)
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [Releases](https://github.com/mrybing/obsidian-mindcraft/releases) page.
+2. Copy all three files into your vault plugin folder:
    ```text
-   <your-vault>/.obsidian/plugins/obsidian-mindcraft/
+   <your-vault>/.obsidian/plugins/mindcraft/
      ├── main.js
      ├── manifest.json
      └── styles.css
    ```
-3. In Obsidian, open **Settings → Community plugins**, reload plugins, and enable **MindCraft**.
+3. Reload Obsidian and enable **MindCraft** in **Settings → Community plugins**.
+
+### Mobile / Beta Installation via BRAT
+1. Install **BRAT** from Obsidian Community plugins.
+2. Open BRAT settings → **Add Beta plugin** → enter `https://github.com/mrybing/obsidian-mindcraft`.
+3. Enable **MindCraft** in **Settings → Community plugins**.
 
 ## Development
 

@@ -109,6 +109,7 @@ export class MindMapFileView extends TextFileView {
         });
 
         this.buildToolbar(contentEl);
+        this.buildMobileBar(contentEl);
         this.buildHintBar(contentEl);
 
         this.canvas.setDocument(this.doc, true, true);
@@ -265,6 +266,30 @@ export class MindMapFileView extends TextFileView {
             );
             menu.showAtMouseEvent(e);
         });
+    }
+
+    private buildMobileBar(parent: HTMLElement): void {
+        const bar = parent.createDiv({ cls: 'omm-mobile-bar' });
+
+        const addBtn = (icon: string, label: string, handler: () => void) => {
+            const btn = bar.createEl('button', {
+                cls: 'omm-mobile-btn',
+                attr: { 'aria-label': label },
+            });
+            setIcon(btn, icon);
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                handler();
+            });
+        };
+
+        addBtn('pencil', 'Edit topic', () => this.canvas?.startEditing());
+        addBtn('corner-down-right', 'Add child', () => this.canvas?.addChild());
+        addBtn('plus', 'Add sibling', () => this.canvas?.addSibling());
+        addBtn('sticky-note', 'Add floating topic', () => this.canvas?.addFloating());
+        addBtn('unlink', 'Detach topic', () => this.canvas?.detachNode());
+        addBtn('fold-vertical', 'Toggle collapse', () => this.canvas?.toggleCollapse());
+        addBtn('trash-2', 'Delete topic', () => this.canvas?.deleteSelected());
     }
 
     private buildHintBar(parent: HTMLElement): void {

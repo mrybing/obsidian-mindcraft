@@ -1,7 +1,7 @@
 {
-  "name": "obsidian-mindcraft",
+  "name": "mindcraft",
   "version": "1.0.0",
-  "description": "Native interactive Mind Map editor (.mindmap) for Obsidian with a lightweight SVG + HTML engine, floating nodes, and Markdown conversion.",
+  "description": "Interactive native mind map editor (.mindmap) with floating nodes, multi-layout support, and Markdown conversion.",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",
@@ -9,11 +9,10 @@
     "test": "node esbuild.config.mjs test && node --test test-dist/mindmap.test.mjs"
   },
   "keywords": [
-    "obsidian",
     "mindcraft",
     "mind-map",
     "mindmap",
-    "plugin"
+    "obsidian-plugin"
   ],
   "author": "mrybing",
   "license": "MIT",

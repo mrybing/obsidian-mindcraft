@@ -18,7 +18,7 @@ export default class MindMapPlugin extends Plugin {
 
         this.registerExtensions([MM_FILE_EXTENSION], MM_VIEW_TYPE);
 
-        this.addRibbonIcon('git-fork', 'Create new Mind Map', () => {
+        this.addRibbonIcon('git-fork', 'Create new mind map', () => {
             void this.createNewMindMap();
         });
 
@@ -32,7 +32,7 @@ export default class MindMapPlugin extends Plugin {
 
         this.addCommand({
             id: 'convert-markdown-to-mind-map',
-            name: 'Convert current Markdown note to Mind Map (.mindmap)',
+            name: 'Convert current Markdown note to mind map',
             checkCallback: (checking) => {
                 const file = this.app.workspace.getActiveFile();
                 if (!file || file.extension !== 'md') return false;
@@ -150,6 +150,6 @@ export default class MindMapPlugin extends Plugin {
     }
 
     onunload(): void {
-        this.app.workspace.detachLeavesOfType(MM_VIEW_TYPE);
+        // Leave open leaves intact so user workspace layout is preserved across updates.
     }
 }

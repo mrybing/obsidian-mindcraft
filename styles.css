@@ -23,6 +23,7 @@
     height: 100%;
     overflow: hidden;
     user-select: none;
+    touch-action: none;
     cursor: grab;
 }
 
@@ -437,4 +438,53 @@
     opacity: 0.85;
     pointer-events: none;
     z-index: 10;
+}
+
+/* Mobile / Touch bottom quick-action bar */
+.omm-mobile-bar {
+    display: none;
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 12px;
+    background: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+    z-index: 25;
+}
+
+.omm-mobile-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-normal);
+    cursor: pointer;
+}
+
+.omm-mobile-btn:active {
+    background: var(--background-modifier-hover);
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+    .omm-hint-bar {
+        display: none;
+    }
+    .omm-mobile-bar {
+        display: flex;
+    }
+    .omm-toolbar {
+        top: 8px;
+        right: 8px;
+        max-width: calc(100% - 16px);
+        overflow-x: auto;
+    }
 }

@@ -1,4 +1,4 @@
-export const MM_VIEW_TYPE = 'obsidian-mindcraft-view';
+export const MM_VIEW_TYPE = 'mindcraft-view';
 export const MM_FILE_EXTENSION = 'mindmap';
 
 export const BRANCH_PALETTE = [

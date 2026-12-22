@@ -5,7 +5,6 @@ on:
     branches:
       - main
     tags:
-      - 'v*'
       - '[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch:
 
@@ -13,7 +12,7 @@ permissions:
   contents: write
 
 env:
-  PLUGIN_ID: obsidian-mindcraft
+  PLUGIN_ID: mindcraft
 
 jobs:
   build-and-release:
@@ -48,10 +47,12 @@ jobs:
         run: |
           if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
-            echo "name=MindCraft ${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+            echo "name=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+            echo "latest=true" >> "$GITHUB_OUTPUT"
           else
             echo "tag=latest" >> "$GITHUB_OUTPUT"
             echo "name=MindCraft Latest" >> "$GITHUB_OUTPUT"
+            echo "latest=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Publish Release Assets
@@ -59,7 +60,7 @@ jobs:
         with:
           tag_name: ${{ steps.release_tag.outputs.tag }}
           name: ${{ steps.release_tag.outputs.name }}
-          make_latest: true
+          make_latest: ${{ steps.release_tag.outputs.latest }}
           files: |
             main.js
             manifest.json
