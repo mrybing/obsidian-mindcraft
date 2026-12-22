@@ -27,21 +27,32 @@ A native, lightweight interactive mind map editor (`.mindmap`) for Obsidian, bui
 
 ## Installation
 
-### Manual Installation (No Build Required)
-1. Download `main.js`, `manifest.json`, and `styles.css` from the [Releases](https://github.com/mrybing/obsidian-mindcraft/releases) page.
-2. Copy all three files into your vault plugin folder:
+### Option 1: Install via BRAT (Recommended for Desktop & Mobile)
+
+Before MindCraft is listed in the official Obsidian Community Plugins directory, the easiest way to install it on both **Desktop and Mobile** (with automatic updates) is via [BRAT](https://github.com/TfTHacker/obsidian42-brat):
+
+1. Open Obsidian **Settings → Community plugins → Browse**, search for **BRAT**, install and enable it.
+2. Open **Settings → BRAT → Add Beta plugin**.
+3. Paste this repository URL:
+   ```text
+   https://github.com/mrybing/obsidian-mindcraft
+   ```
+4. Click **Add Plugin**, then enable **MindCraft** in **Settings → Community plugins**.
+
+### Option 2: Manual Installation from GitHub Releases (No Build Required)
+
+1. Open the [Releases](https://github.com/mrybing/obsidian-mindcraft/releases) page and download the 3 required files from the latest release (or download and unzip `mindcraft.zip`):
+   - `main.js`
+   - `manifest.json`
+   - `styles.css`
+2. Place them into your Obsidian vault's plugin directory:
    ```text
    <your-vault>/.obsidian/plugins/mindcraft/
      ├── main.js
      ├── manifest.json
      └── styles.css
    ```
-3. Reload Obsidian and enable **MindCraft** in **Settings → Community plugins**.
-
-### Mobile / Beta Installation via BRAT
-1. Install **BRAT** from Obsidian Community plugins.
-2. Open BRAT settings → **Add Beta plugin** → enter `https://github.com/mrybing/obsidian-mindcraft`.
-3. Enable **MindCraft** in **Settings → Community plugins**.
+3. Restart or reload Obsidian, then enable **MindCraft** in **Settings → Community plugins**.
 
 ## Development
 
